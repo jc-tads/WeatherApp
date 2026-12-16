@@ -19,10 +19,24 @@ class MainViewModel : ViewModel() {
         get() = _cities.toList()
 
     fun remove(city: City) {
-        _cities.remove(city)
+        val index = _cities.indexOf(city)
+
+        if (index != -1) {
+            _cities[index] = city.copy(isFavorite = false)
+        }
     }
 
     fun add(name: String) {
         _cities.add(City(name = name))
+    }
+
+    fun toggleFavorite(city: City) {
+        val index = _cities.indexOf(city)
+
+        if (index != -1) {
+            _cities[index] = city.copy(
+                isFavorite = !city.isFavorite
+            )
+        }
     }
 }

@@ -57,7 +57,8 @@ fun RegisterPage(modifier: Modifier = Modifier) {
     var password by rememberSaveable { mutableStateOf("") }
     var confirmPassword by rememberSaveable { mutableStateOf("") }
 
-    val activity = LocalContext.current as Activity
+    val context = LocalContext.current
+    val activity = context as Activity
 
     val isFormValid =
         name.isNotBlank() &&
@@ -131,7 +132,7 @@ fun RegisterPage(modifier: Modifier = Modifier) {
                         Toast.LENGTH_SHORT
                     ).show()
 
-                    activity.finish()
+                    activity?.finish()
                 },
                 enabled = isFormValid
             ) {

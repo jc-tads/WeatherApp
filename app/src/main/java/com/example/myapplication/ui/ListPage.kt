@@ -13,7 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -25,13 +25,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.MainViewModel
 import com.example.myapplication.model.City
+import androidx.compose.ui.graphics.Color
 
 @Composable
 fun ListPage(
     modifier: Modifier = Modifier,
     viewModel: MainViewModel
 ) {
-    val cityList = viewModel.cities
+    val cityList = viewModel.cities.filter { it.isFavorite }
     val context = LocalContext.current
 
     LazyColumn(
@@ -60,7 +61,7 @@ fun ListPage(
                         "Cidade: ${city.name}",
                         Toast.LENGTH_SHORT
                     ).show()
-                }
+                },
             )
         }
     }
@@ -82,9 +83,11 @@ fun CityItem(
             },
         verticalAlignment = Alignment.CenterVertically
     ) {
+
         Icon(
-            imageVector = Icons.Rounded.FavoriteBorder,
-            contentDescription = "Favorita"
+            imageVector = Icons.Filled.Favorite,
+            contentDescription = "Cidade favorita",
+            tint = Color.Red
         )
 
         Spacer(modifier = Modifier.size(12.dp))
