@@ -3,6 +3,7 @@ package com.example.myapplication
 import androidx.compose.runtime.toMutableStateList
 import androidx.lifecycle.ViewModel
 import com.example.myapplication.model.City
+import com.google.android.gms.maps.model.LatLng
 
 private fun getCities() = List(20) { i ->
     City(
@@ -26,8 +27,8 @@ class MainViewModel : ViewModel() {
         }
     }
 
-    fun add(name: String) {
-        _cities.add(City(name = name))
+    fun add(name: String, location: LatLng? = null) {
+        _cities.add(City(name = name, location = location))
     }
 
     fun toggleFavorite(city: City) {
