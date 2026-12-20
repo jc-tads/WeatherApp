@@ -52,10 +52,7 @@ class MainActivity : ComponentActivity() {
     private val requestPermissionLauncher =
         registerForActivityResult(
             ActivityResultContracts.RequestMultiplePermissions()
-        ) { permissions ->
-            val granted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
-                    permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
-        }
+        ) { }
 
     private fun requestLocationPermission() {
         requestPermissionLauncher.launch(
@@ -68,6 +65,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        if (!hasLocationPermission()) {
+            requestLocationPermission()
+        }
 
         setContent {
             MyApplicationTheme {
