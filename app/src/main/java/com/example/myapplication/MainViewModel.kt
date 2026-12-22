@@ -1,105 +1,92 @@
+
 package com.example.myapplication
 
-import android.app.Application
-import android.content.Context
-import androidx.compose.runtime.toMutableStateList
-import androidx.lifecycle.AndroidViewModel
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.ViewModel
+import com.example.myapplication.db.fb.FBCity
+import com.example.myapplication.db.fb.FBDatabase
+import com.example.myapplication.db.fb.FBUser
+import com.example.myapplication.db.fb.toFBCity
 import com.example.myapplication.model.City
+import com.example.myapplication.model.User
 import com.google.android.gms.maps.model.LatLng
-import org.json.JSONArray
-import org.json.JSONObject
 
-class MainViewModel(application: Application) : AndroidViewModel(application) {
+class MainViewModel(
+    private val db: FBDatabase
+) : ViewModel(), FBDatabase.Listener {
 
-    private val preferences = application.getSharedPreferences(
-        "weather_app",
-        Context.MODE_PRIVATE
-    )
+    private val _user = mutableStateOf<User?>(null)
 
-    private val _cities = loadCities().toMutableStateList()
+    val user: User?
+        get() = _user.value
 
-    val cities
+    private val _cities = mutableStateListOf<City>()
+
+    val cities: List<City>
         get() = _cities.toList()
 
-    private fun loadCities(): List<City> {
-        val json = preferences.getString("cities", null)
-            ?: return emptyList()
-
-        return try {
-            val array = JSONArray(json)
-
-            List(array.length()) { i ->
-                val item = array.getJSONObject(i)
-
-                val location = if (
-                    item.has("latitude") &&
-                    !item.isNull("latitude") &&
-                    item.has("longitude") &&
-                    !item.isNull("longitude")
-                ) {
-                    LatLng(
-                        item.getDouble("latitude"),
-                        item.getDouble("longitude")
-                    )
-                } else {
-                    null
-                }
-
-                City(
-                    name = item.getString("name"),
-                    weather = if (item.isNull("weather")) null
-                    else item.optString("weather"),
-                    location = location,
-                    isFavorite = item.optBoolean("isFavorite", false)
-                )
-            }
-        } catch (e: Exception) {
-            emptyList()
-        }
-    }
-
-    private fun saveCities() {
-        val array = JSONArray()
-
-        _cities.forEach { city ->
-            val item = JSONObject()
-
-            item.put("name", city.name)
-            item.put("weather", city.weather ?: JSONObject.NULL)
-            item.put("isFavorite", city.isFavorite)
-            item.put("latitude", city.location?.latitude ?: JSONObject.NULL)
-            item.put("longitude", city.location?.longitude ?: JSONObject.NULL)
-
-            array.put(item)
-        }
-
-        preferences.edit()
-            .putString("cities", array.toString())
-            .apply()
+    init {
+        db.setListener(this)
     }
 
     fun remove(city: City) {
-        val index = _cities.indexOf(city)
+        db.remove(city.toFBCity())
+    }
+
+    fun removeFavorite(city: City) {
+        val index = _cities.indexOfFirst { it.name == city.name }
 
         if (index != -1) {
-            _cities[index] = city.copy(isFavorite = false)
-            saveCities()
+            _cities[index] = _cities[index].copy(isFavorite = false)
+            db.add(_cities[index].toFBCity())
         }
     }
 
     fun add(name: String, location: LatLng? = null) {
-        _cities.add(City(name = name, location = location))
-        saveCities()
+        val city = City(name = name, location = location)
+        db.add(city.toFBCity())
     }
 
     fun toggleFavorite(city: City) {
-        val index = _cities.indexOf(city)
+        val index = _cities.indexOfFirst { it.name == city.name }
 
         if (index != -1) {
-            _cities[index] = city.copy(
-                isFavorite = !city.isFavorite
+            val updatedCity = _cities[index].copy(
+                isFavorite = !_cities[index].isFavorite
             )
-            saveCities()
+
+            db.add(updatedCity.toFBCity())
         }
+    }
+
+    override fun onUserLoaded(user: FBUser) {
+        _user.value = user.toUser()
+    }
+
+    override fun onUserSignOut() {
+        _user.value = null
+        _cities.clear()
+    }
+
+    override fun onCityAdded(city: FBCity) {
+        val convertedCity = city.toCity()
+
+        if (_cities.none { it.name == convertedCity.name }) {
+            _cities.add(convertedCity)
+        }
+    }
+
+    override fun onCityUpdated(city: FBCity) {
+        val convertedCity = city.toCity()
+        val index = _cities.indexOfFirst { it.name == convertedCity.name }
+
+        if (index != -1) {
+            _cities[index] = convertedCity
+        }
+    }
+
+    override fun onCityRemoved(city: FBCity) {
+        _cities.removeAll { it.name == city.name }
     }
 }

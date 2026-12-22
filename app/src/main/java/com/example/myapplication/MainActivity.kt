@@ -1,9 +1,11 @@
 package com.example.myapplication
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.viewModels
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -23,20 +25,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
+import com.example.myapplication.db.fb.FBDatabase
 import com.example.myapplication.ui.CityDialog
 import com.example.myapplication.ui.nav.BottomNavBar
 import com.example.myapplication.ui.nav.BottomNavItem
 import com.example.myapplication.ui.nav.MainNavHost
 import com.example.myapplication.ui.theme.MyApplicationTheme
-import android.Manifest
-import android.content.pm.PackageManager
-import androidx.core.content.ContextCompat
-import androidx.activity.result.contract.ActivityResultContracts
+import com.google.firebase.auth.FirebaseAuth
 
 class MainActivity : ComponentActivity() {
-
-    private val viewModel: MainViewModel by viewModels()
 
     private fun hasLocationPermission(): Boolean {
         return ContextCompat.checkSelfPermission(
@@ -72,8 +72,17 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MyApplicationTheme {
+
+                val fbDB = remember { FBDatabase() }
+
+                val viewModel: MainViewModel = viewModel(
+                    factory = MainViewModelFactory(fbDB)
+                )
+
                 WeatherApp(
-                    onExit = { finish() },
+                    onExit = {
+                        FirebaseAuth.getInstance().signOut()
+                    },
                     viewModel = viewModel
                 )
             }
@@ -118,7 +127,9 @@ fun WeatherApp(
         topBar = {
             TopAppBar(
                 title = {
-                    Text("Bem-vindo/a!")
+                    Text(
+                        "Bem-vindo/a ${viewModel.user?.name ?: ""}!"
+                    )
                 },
                 actions = {
                     IconButton(onClick = onExit) {
@@ -130,14 +141,12 @@ fun WeatherApp(
                 }
             )
         },
-
         bottomBar = {
             BottomNavBar(
                 navController = navController,
                 items = items
             )
         },
-
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
@@ -150,9 +159,7 @@ fun WeatherApp(
                 )
             }
         }
-
     ) { innerPadding ->
-
         Box(
             modifier = Modifier
                 .fillMaxSize()

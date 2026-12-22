@@ -1,6 +1,5 @@
 package com.example.myapplication
 
-import android.app.Activity
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -28,7 +27,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.example.myapplication.db.fb.FBDatabase
+import com.example.myapplication.db.fb.toFBUser
+import com.example.myapplication.model.User
 import com.example.myapplication.ui.theme.MyApplicationTheme
+import com.google.firebase.auth.FirebaseAuth
 
 class RegisterActivity : ComponentActivity() {
 
@@ -58,14 +61,15 @@ fun RegisterPage(modifier: Modifier = Modifier) {
     var confirmPassword by rememberSaveable { mutableStateOf("") }
 
     val context = LocalContext.current
-    val activity = context as Activity
+    val auth = FirebaseAuth.getInstance()
 
     val isFormValid =
         name.isNotBlank() &&
                 email.isNotBlank() &&
                 password.isNotBlank() &&
                 confirmPassword.isNotBlank() &&
-                password == confirmPassword
+                password == confirmPassword &&
+                password.length >= 6
 
     Column(
         modifier = modifier
@@ -126,13 +130,35 @@ fun RegisterPage(modifier: Modifier = Modifier) {
 
             Button(
                 onClick = {
-                    Toast.makeText(
-                        activity,
-                        "Cadastro realizado!",
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    auth.createUserWithEmailAndPassword(
+                        email.trim(),
+                        password
+                    ).addOnCompleteListener { task ->
 
-                    activity?.finish()
+                        if (task.isSuccessful) {
+
+                            val user = User(
+                                name = name.trim(),
+                                email = email.trim()
+                            )
+
+                            FBDatabase().register(user.toFBUser())
+
+                            Toast.makeText(
+                                context,
+                                "Cadastro realizado com sucesso!",
+                                Toast.LENGTH_SHORT
+                            ).show()
+
+                        } else {
+                            Toast.makeText(
+                                context,
+                                task.exception?.localizedMessage
+                                    ?: "Erro ao realizar cadastro.",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
                 },
                 enabled = isFormValid
             ) {

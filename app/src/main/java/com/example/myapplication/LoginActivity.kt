@@ -2,6 +2,7 @@ package com.example.myapplication
 
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.ui.theme.MyApplicationTheme
+import com.google.firebase.auth.FirebaseAuth
 
 class LoginActivity : ComponentActivity() {
 
@@ -55,6 +57,7 @@ fun LoginPage(modifier: Modifier = Modifier) {
     var password by rememberSaveable { mutableStateOf("") }
 
     val context = LocalContext.current
+    val auth = FirebaseAuth.getInstance()
 
     Column(
         modifier = modifier
@@ -93,16 +96,28 @@ fun LoginPage(modifier: Modifier = Modifier) {
         Row(
             horizontalArrangement = Arrangement.Center
         ) {
+
             Button(
                 onClick = {
-                    context.startActivity(
-                        Intent(
-                            context,
-                            MainActivity::class.java
-                        ).setFlags(
-                            Intent.FLAG_ACTIVITY_SINGLE_TOP
-                        )
-                    )
+                    auth.signInWithEmailAndPassword(
+                        email.trim(),
+                        password
+                    ).addOnCompleteListener { task ->
+                        if (task.isSuccessful) {
+                            Toast.makeText(
+                                context,
+                                "Login realizado com sucesso!",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        } else {
+                            Toast.makeText(
+                                context,
+                                task.exception?.localizedMessage
+                                    ?: "Erro ao realizar login.",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
                 },
                 enabled = email.isNotBlank() && password.isNotBlank()
             ) {

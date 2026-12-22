@@ -52,7 +52,7 @@ fun ListPage(
                         Toast.LENGTH_SHORT
                     ).show()
 
-                    viewModel.remove(city)
+                    viewModel.removeFavorite(city)
                 },
 
                 onClick = {

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "966068206283",
+    "project_id": "spartan-shadow-515721-n5",
+    "storage_bucket": "spartan-shadow-515721-n5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:966068206283:android:e1fa556825fcd1834e394e",
+        "android_client_info": {
+          "package_name": "com.example.myapplication"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAXyb3P-DZvcfmEX_FuY81ivQrG7OCtYxQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
